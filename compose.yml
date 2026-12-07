@@ -113,9 +113,7 @@ services:
     - MAGDEBURG_LON=11.6276
     - SEMANTIC_CACHE_ENABLED=false
     - HF_HUB_OFFLINE=1
-    - STUDY_LOCATION_LAT=52.141220
-    - STUDY_LOCATION_LON=11.654976
-    - STUDY_LOCATION_NAME="IMIQ office (Building 80), Niels-Bohr-Straße 1, Alte Neustadt"
+    - DEPARTURES_USER_AGENT="Imidillo/1.0 (https://github.com/imiq-project/Imidillo)"
   sensors:
     build:
       context: services/sensors
