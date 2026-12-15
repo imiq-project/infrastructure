@@ -75,6 +75,56 @@ L.control.layers({
   "🗺️ OpenStreetMap": osmRoad,
   "🏔️ Topographic": openTopo,
   }, {}, { position: 'topright', collapsed: true }).addTo(map);
+
+if (new Date().getMonth() === 11) {
+  const santaMarker = L.marker(map.containerPointToLatLng([0, 0]), {
+    icon: L.divIcon({
+      html: '🎅🛷',
+      className: 'santa-marker',
+      iconSize: [76, 44],
+      iconAnchor: [38, 22]
+    }),
+    interactive: true,
+    keyboard: true,
+    title: 'Click Santa to drop presents'
+  }).addTo(map);
+
+  function dropPresents() {
+    const point = map.latLngToContainerPoint(santaMarker.getLatLng());
+    const presentBurst = document.createElement('div');
+    presentBurst.className = 'present-burst';
+    presentBurst.setAttribute('aria-hidden', 'true');
+    presentBurst.style.left = `${point.x}px`;
+    presentBurst.style.top = `${point.y + 12}px`;
+
+    for (let index = 0; index < 7; index += 1) {
+      const present = document.createElement('span');
+      present.className = 'falling-present';
+      present.textContent = '🎁';
+      present.style.setProperty('--present-drift', `${(index - 3) * 18}px`);
+      present.style.setProperty('--present-delay', `${index * 100}ms`);
+      presentBurst.appendChild(present);
+    }
+
+    map.getContainer().appendChild(presentBurst);
+    window.setTimeout(() => presentBurst.remove(), 2_800);
+  }
+
+  santaMarker.on('click', dropPresents);
+
+  const santaFlightDuration = 24_000;
+  function animateSanta(timestamp) {
+    const { x: width, y: height } = map.getSize();
+    const progress = (timestamp % santaFlightDuration) / santaFlightDuration;
+    const x = -40 + progress * (width + 80);
+    const y = height * 0.26 + Math.sin(progress * Math.PI * 4) * Math.min(36, height * 0.08);
+
+    santaMarker.setLatLng(map.containerPointToLatLng([x, y]));
+    requestAnimationFrame(animateSanta);
+  }
+  requestAnimationFrame(animateSanta);
+}
+
   
 const drawerTrigger = document.getElementById('mobileDrawerTrigger');
 if (drawerTrigger) {
